@@ -120,7 +120,7 @@ def get_default_config() -> Dict[str, Any]:
             "sequence_step": 8
         },
         "lip_reader": {
-            "model_type": "cnn_lstm",  # "cnn_lstm" or "transformer"
+            "model_type": "large_cnn_lstm",  # "cnn_lstm", "transformer", or "large_cnn_lstm"
             "sequence_length": 16,
             "vocab_size": 1000,
             "max_text_length": 50,
@@ -128,8 +128,10 @@ def get_default_config() -> Dict[str, Any]:
             "cnn_features": 512,
             "lstm_hidden": 256,
             "lstm_layers": 2,
-            "learning_rate": 0.001,
-            "dropout": 0.3
+            "learning_rate": 0.0001,  # Lower LR for large model
+            "dropout": 0.3,
+            "weight_decay": 1e-5,
+            "gradient_clip": 1.0
         },
         "sentiment": {
             "model_name": "cardiffnlp/twitter-roberta-base-sentiment-latest",
@@ -137,12 +139,15 @@ def get_default_config() -> Dict[str, Any]:
             "max_text_length": 512
         },
         "training": {
-            "batch_size": 16,
-            "epochs": 50,
-            "learning_rate": 0.001,
-            "weight_decay": 1e-4,
-            "patience": 10,
-            "min_delta": 0.001
+            "batch_size": 8,  # Smaller batch size for large model
+            "epochs": 100,
+            "learning_rate": 0.0001,
+            "weight_decay": 1e-5,
+            "patience": 15,
+            "min_delta": 0.001,
+            "gradient_clip": 1.0,
+            "mixed_precision": True,
+            "accumulation_steps": 4  # Gradient accumulation for effective larger batch
         },
         "inference": {
             "batch_size": 8,
@@ -214,7 +219,7 @@ def validate_config(config: Dict[str, Any]) -> bool:
             return False
         
         # Validate model type
-        valid_model_types = ["cnn_lstm", "transformer"]
+        valid_model_types = ["cnn_lstm", "transformer", "large_cnn_lstm"]
         if lr_config.get("model_type") not in valid_model_types:
             logger.error(f"Invalid model_type. Must be one of: {valid_model_types}")
             return False
