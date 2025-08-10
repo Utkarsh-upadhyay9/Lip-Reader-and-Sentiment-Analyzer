@@ -17,6 +17,9 @@ except Exception:  # Broad except acceptable for optional dependency pattern
 
 from .config_utils import load_config, save_config, merge_configs
 
+# Metrics (new)
+from .metrics import compute_wer, compute_cer  # noqa: E402
+
 __all__ = [
     "get_logger",
     "setup_logging", 
@@ -28,5 +31,7 @@ __all__ = [
     "normalize_frame",
     "load_config",
     "save_config",
-    "merge_configs"
+    "merge_configs",
+    "compute_wer",
+    "compute_cer"
 ]

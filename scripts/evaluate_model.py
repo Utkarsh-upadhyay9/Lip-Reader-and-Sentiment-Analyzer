@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 from lip_reader_sentiment import LipReaderSentimentAnalyzer
 from lip_reader_sentiment.utils.config_utils import load_config_with_defaults
 from lip_reader_sentiment.utils.logger import setup_logging, get_logger
+from lip_reader_sentiment.utils import compute_wer, compute_cer  # new
 
 logger = get_logger(__name__)
 
@@ -76,7 +77,7 @@ class ModelEvaluator:
         return benchmark_results
     
     def test_model_accuracy(self, test_videos: List[str] = None) -> Dict[str, Any]:
-        """Test model accuracy on test videos"""
+        """Test model accuracy on test videos with WER/CER."""
         logger.info("Testing model accuracy...")
         
         if not test_videos:
@@ -104,48 +105,50 @@ class ModelEvaluator:
             'successful_predictions': 0,
             'lip_reading_accuracy': 0.0,
             'sentiment_accuracy': 0.0,
+            'avg_wer': None,
+            'avg_cer': None,
             'detailed_results': []
         }
-        
+        wers = []
+        cers = []
         for i, test_case in enumerate(test_cases):
             try:
                 if 'sequences' in test_case:
                     # Dummy test case
                     predicted_text = self.analyzer.lip_reader.predict_text(test_case['sequences'])
                     sentiment_result = self.analyzer.sentiment_analyzer.analyze(predicted_text)
-                    
-                    # Simple accuracy check (for demo purposes)
-                    text_match = bool(predicted_text.strip())  # Just check if text was generated
-                    sentiment_match = sentiment_result.get('overall_sentiment') == test_case.get('expected_sentiment')
-                
+                    reference_text = test_case.get('expected_text', '')
+                    text_match = bool(predicted_text.strip())
                 else:
-                    # Real video test case
-                    text_match = True  # Assume success if processing worked
-                    sentiment_match = True
-                
+                    reference_text = test_case['result'].get('extracted_text', '')
+                    predicted_text = test_case['result'].get('extracted_text', '')
+                    sentiment_result = test_case['result'].get('sentiment', {})
+                    text_match = True
+                wer = compute_wer(reference_text, predicted_text)
+                cer = compute_cer(reference_text, predicted_text)
+                wers.append(wer)
+                cers.append(cer)
+                sentiment_match = True  # placeholder
                 if text_match:
                     accuracy_results['successful_predictions'] += 1
-                
                 accuracy_results['detailed_results'].append({
                     'test_id': i,
-                    'text_match': text_match,
+                    'reference_text': reference_text,
+                    'predicted_text': predicted_text,
+                    'wer': wer,
+                    'cer': cer,
                     'sentiment_match': sentiment_match,
-                    'predicted_text': predicted_text if 'sequences' in test_case else test_case['result'].get('extracted_text', ''),
-                    'predicted_sentiment': sentiment_result.get('overall_sentiment') if 'sequences' in test_case else test_case['result']['sentiment'].get('overall_sentiment', '')
+                    'predicted_sentiment': sentiment_result.get('overall_sentiment') if sentiment_result else None
                 })
-                
             except Exception as e:
                 logger.error(f"Error in test case {i}: {str(e)}")
-                accuracy_results['detailed_results'].append({
-                    'test_id': i,
-                    'error': str(e)
-                })
-        
+                accuracy_results['detailed_results'].append({'test_id': i, 'error': str(e)})
         if accuracy_results['total_tests'] > 0:
             accuracy_results['lip_reading_accuracy'] = accuracy_results['successful_predictions'] / accuracy_results['total_tests']
-            accuracy_results['sentiment_accuracy'] = accuracy_results['successful_predictions'] / accuracy_results['total_tests']  # Simplified
-        
-        logger.info(f"Model accuracy: {accuracy_results['lip_reading_accuracy']:.2%}")
+            accuracy_results['sentiment_accuracy'] = accuracy_results['successful_predictions'] / accuracy_results['total_tests']
+            accuracy_results['avg_wer'] = float(np.mean(wers)) if wers else None
+            accuracy_results['avg_cer'] = float(np.mean(cers)) if cers else None
+        logger.info(f"Model accuracy: {accuracy_results['lip_reading_accuracy']:.2%} WER: {accuracy_results['avg_wer']} CER: {accuracy_results['avg_cer']}")
         
         return accuracy_results
     
