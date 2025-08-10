@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  lip-reader-api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+      - ./logs:/app/logs
+      - ./models:/app/models
+    environment:
+      - PYTHONPATH=/app/src
+      - LOG_LEVEL=INFO
+    command: ["python", "api/fastapi_server.py"]
+    restart: unless-stopped
+
+  lip-reader-web:
+    build: .
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+      - ./models:/app/models
+    environment:
+      - PYTHONPATH=/app/src
+    command: ["streamlit", "run", "examples/streamlit_app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    restart: unless-stopped
+    depends_on:
+      - lip-reader-api
+
+volumes:
+  model_data:
+  output_data:
