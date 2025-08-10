@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 from lip_reader_sentiment.models.lip_reading_model import LipReadingCNN_LSTM
 from lip_reader_sentiment.utils.config_utils import load_config_with_defaults
 from lip_reader_sentiment.utils.logger import setup_logging, get_logger
+from lip_reader_sentiment.data import LipReadingDataset, collate_fn  # new import
 
 logger = get_logger(__name__)
 
@@ -215,12 +216,24 @@ def create_dummy_dataloader(config, split='train'):
     return dataloader
 
 
+def create_real_dataloaders(config, manifest_train: Path, manifest_val: Path):
+    """Create dataloaders from manifests if available."""
+    batch_size = config['training']['batch_size']
+    train_ds = LipReadingDataset(manifest_train, config)
+    val_ds = LipReadingDataset(manifest_val, config)
+    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, collate_fn=collate_fn, num_workers=2, pin_memory=True)
+    val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False, collate_fn=collate_fn, num_workers=2, pin_memory=True)
+    return train_loader, val_loader
+
+
 def main():
     parser = argparse.ArgumentParser(description="Train lip reading model")
     parser.add_argument('--config', type=str, help='Path to config file')
     parser.add_argument('--epochs', type=int, default=50, help='Number of epochs')
     parser.add_argument('--data-dir', type=str, help='Path to training data')
     parser.add_argument('--checkpoint', type=str, help='Path to checkpoint to resume from')
+    parser.add_argument('--train-manifest', type=str, help='Path to train manifest (JSONL)')
+    parser.add_argument('--val-manifest', type=str, help='Path to validation manifest (JSONL)')
     
     args = parser.parse_args()
     
@@ -237,10 +250,14 @@ def main():
     Path(config['paths']['checkpoints_dir']).mkdir(parents=True, exist_ok=True)
     Path(config['paths']['logs_dir']).mkdir(parents=True, exist_ok=True)
     
-    # Create dataloaders (dummy for now)
-    logger.info("Creating dataloaders...")
-    train_dataloader = create_dummy_dataloader(config, 'train')
-    val_dataloader = create_dummy_dataloader(config, 'val')
+    # Decide dataloaders
+    if args.train_manifest and args.val_manifest and Path(args.train_manifest).exists() and Path(args.val_manifest).exists():
+        logger.info("Using real dataset manifests")
+        train_dataloader, val_dataloader = create_real_dataloaders(config, Path(args.train_manifest), Path(args.val_manifest))
+    else:
+        logger.info("Manifests not provided/found; using dummy dataset")
+        train_dataloader = create_dummy_dataloader(config, 'train')
+        val_dataloader = create_dummy_dataloader(config, 'val')
     
     # Initialize trainer
     trainer = LipReadingTrainer(config)
