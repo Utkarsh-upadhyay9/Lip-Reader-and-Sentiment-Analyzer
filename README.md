@@ -1,53 +1,28 @@
 # 👄 Lip Reader and Sentiment Analyzer
 
+[![Python](https://img.shields.io/badge/Python-3.8%2B-blue)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-1.12%2B-red)](https://pytorch.org/)
+[![TensorFlow](https://img.shields.io/badge/TensorFlow-2.9%2B-orange)](https://tensorflow.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.78%2B-green)](https://fastapi.tiangolo.com/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.10%2B-red)](https://streamlit.io/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-blue)](https://docker.com/)
+
 **Author:** Utkarsh Upadhyay (utkars95@gmail.com)  
 **GitHub:** [Utkarsh-upadhyay9](https://github.com/Utkarsh-upadhyay9)
 
 ## 🎯 Project Overview
 
-An advanced AI system that combines **computer vision** and **natural language processing** to:
-- 📹 Read lips from video footage (without audio)
-- 😊 Analyze sentiment and emotions from extracted text
-- 🔄 Process videos in real-time or batch mode
-- 🌐 Provide easy-to-use interfaces (CLI, Web UI, API)
+A comprehensive AI-powered system that combines **lip reading technology** with **sentiment analysis** to extract meaningful insights from video content. This project leverages deep learning models to read lips from video and analyze the emotional sentiment of the interpreted text.
 
-## ✨ Key Features
+## 🌟 Features
 
-### 🎥 Video Processing
-- ✅ Face detection and tracking
-- ✅ Lip region extraction and normalization
-- ✅ Frame sequence processing
-- ✅ Video quality enhancement
-
-### 🗣️ Lip Reading Model
-- ✅ CNN for spatial feature extraction from lip images
-- ✅ RNN/LSTM for temporal sequence modeling
-- ✅ Attention mechanisms for focus on relevant lip movements
-- ✅ Text generation from lip movement sequences
-
-### 😊 Sentiment Analysis Engine
-- ✅ Text preprocessing and tokenization
-- ✅ Pre-trained sentiment models (BERT, RoBERTa)
-- ✅ Custom sentiment classification
-- ✅ Emotion detection (happy, sad, angry, neutral, etc.)
-
-### 🔧 Integration Pipeline
-- ✅ Real-time video processing
-- ✅ Batch processing for video files
-- ✅ Output synchronization and formatting
-
-### 🖥️ User Interface
-- ✅ Command-line interface
-- ✅ Streamlit web application
-- ✅ Python package API
-- ✅ Real-time processing capabilities
-
-## Technical Stack Considerations
-- **Computer Vision**: OpenCV, dlib, MediaPipe for face/lip detection
-- **Deep Learning**: TensorFlow/PyTorch for lip reading models
-- **NLP**: Transformers library, spaCy for sentiment analysis
-- **Backend**: Python with FastAPI or Flask
-- **Frontend**: React or Streamlit for user interface
+- **🎬 Lip Reading**: Advanced CNN-LSTM and Transformer-based models for visual speech recognition
+- **� Sentiment Analysis**: Multi-model approach using RoBERTa and TextBlob for comprehensive sentiment detection
+- **🌐 Web Interface**: Interactive Streamlit dashboard for easy video processing
+- **🚀 API Server**: FastAPI-based REST API for programmatic access
+- **📱 CLI Tools**: Command-line interface for batch processing
+- **🐳 Docker Support**: Containerized deployment for easy scaling
+- **📊 Visualization**: Rich charts and metrics for result analysis
 - **Video Processing**: FFmpeg for video manipulation
 
 ## Research Areas
