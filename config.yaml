@@ -1,0 +1,81 @@
+"""
+Example configuration for Lip Reader and Sentiment Analyzer
+"""
+
+# Video processing configuration
+video:
+  target_fps: 25
+  lip_size: [128, 64]  # [width, height]
+  sequence_length: 16
+  lip_padding: 10
+  apply_histogram_eq: true
+  sequence_step: 8
+  shape_predictor_path: "models/shape_predictor_68_face_landmarks.dat"
+
+# Lip reading model configuration
+lip_reader:
+  model_type: "cnn_lstm"  # "cnn_lstm" or "transformer"
+  model_path: null  # Path to pre-trained model (optional)
+  sequence_length: 16
+  vocab_size: 1000
+  max_text_length: 50
+  input_channels: 1
+  cnn_features: 512
+  lstm_hidden: 256
+  lstm_layers: 2
+  learning_rate: 0.001
+  dropout: 0.3
+
+# Sentiment analysis configuration
+sentiment:
+  model_name: "cardiffnlp/twitter-roberta-base-sentiment-latest"
+  use_multiple_models: true
+  max_text_length: 512
+
+# Training configuration
+training:
+  batch_size: 16
+  epochs: 50
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  patience: 10
+  min_delta: 0.001
+  save_best_only: true
+  early_stopping: true
+
+# Inference configuration
+inference:
+  batch_size: 8
+  beam_size: 5
+  temperature: 1.0
+
+# Data configuration
+data:
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  augmentation:
+    enable: true
+    rotation_range: 5
+    brightness_range: 0.2
+    noise_factor: 0.1
+
+# Logging configuration
+logging:
+  level: "INFO"
+  log_file: "logs/lip_reader_sentiment.log"
+  log_to_console: true
+
+# Paths configuration
+paths:
+  data_dir: "data"
+  models_dir: "models"
+  checkpoints_dir: "checkpoints"
+  outputs_dir: "outputs"
+  logs_dir: "logs"
+
+# Real-time processing configuration
+stream:
+  buffer_size: 30
+  display_results: true
+  save_stream_results: false
