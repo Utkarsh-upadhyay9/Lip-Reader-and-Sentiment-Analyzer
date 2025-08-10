@@ -11,6 +11,7 @@ import pickle
 import os
 
 from .models.lip_reading_model import LipReadingCNN_LSTM
+from .models.large_lip_reading_model import LargeLipReadingModel, get_large_model_config
 from .utils.logger import get_logger
 from .utils.text_utils import decode_predictions, preprocess_text
 
@@ -56,22 +57,47 @@ class LipReader:
         """Initialize the lip reading model architecture"""
         try:
             # Model architecture parameters
-            input_channels = self.config.get('input_channels', 1)  # Grayscale
-            cnn_features = self.config.get('cnn_features', 512)
-            lstm_hidden = self.config.get('lstm_hidden', 256)
-            lstm_layers = self.config.get('lstm_layers', 2)
+            model_type = self.config.get('model_type', 'large_cnn_lstm')
             
-            self.model = LipReadingCNN_LSTM(
-                sequence_length=self.sequence_length,
-                input_channels=input_channels,
-                cnn_features=cnn_features,
-                lstm_hidden=lstm_hidden,
-                lstm_layers=lstm_layers,
-                vocab_size=self.vocab_size,
-                max_length=self.max_text_length
-            )
+            if model_type == 'large_cnn_lstm':
+                # Use large model with 5M+ parameters
+                self.model = LargeLipReadingModel(
+                    sequence_length=self.sequence_length,
+                    input_channels=self.config.get('input_channels', 1),
+                    vocab_size=self.vocab_size,
+                    max_length=self.max_text_length,
+                    dropout=self.config.get('dropout', 0.3)
+                )
+                logger.info("Initialized Large CNN-LSTM model with 5M+ parameters")
+                
+            else:
+                # Use smaller original model
+                input_channels = self.config.get('input_channels', 1)
+                cnn_features = self.config.get('cnn_features', 512)
+                lstm_hidden = self.config.get('lstm_hidden', 256)
+                lstm_layers = self.config.get('lstm_layers', 2)
+                
+                self.model = LipReadingCNN_LSTM(
+                    sequence_length=self.sequence_length,
+                    input_channels=input_channels,
+                    cnn_features=cnn_features,
+                    lstm_hidden=lstm_hidden,
+                    lstm_layers=lstm_layers,
+                    vocab_size=self.vocab_size,
+                    max_length=self.max_text_length
+                )
+                logger.info("Initialized standard CNN-LSTM model")
             
             self.model.to(self.device)
+            
+            # Count and log parameters
+            total_params = sum(p.numel() for p in self.model.parameters())
+            trainable_params = sum(p.numel() for p in self.model.parameters() if p.requires_grad)
+            
+            logger.info(f"Model Parameters:")
+            logger.info(f"  Total: {total_params:,}")
+            logger.info(f"  Trainable: {trainable_params:,}")
+            logger.info(f"  Memory (approx): {total_params * 4 / 1024 / 1024:.1f} MB")
             
             # Initialize vocabulary (basic character-level)
             self._initialize_vocabulary()
