@@ -14,8 +14,7 @@ video:
 
 # Lip reading model configuration
 lip_reader:
-  model_type: "cnn_lstm"  # "cnn_lstm" or "transformer"
-  model_path: null  # Path to pre-trained model (optional)
+  model_type: "large_cnn_lstm"  # "cnn_lstm", "transformer", or "large_cnn_lstm"
   sequence_length: 16
   vocab_size: 1000
   max_text_length: 50
@@ -23,8 +22,11 @@ lip_reader:
   cnn_features: 512
   lstm_hidden: 256
   lstm_layers: 2
-  learning_rate: 0.001
+  learning_rate: 0.0001  # Lower learning rate for large model
   dropout: 0.3
+  weight_decay: 0.00001
+  gradient_clip: 1.0
+  model_path: null  # Path to pre-trained model
 
 # Sentiment analysis configuration
 sentiment:
@@ -34,14 +36,17 @@ sentiment:
 
 # Training configuration
 training:
-  batch_size: 16
-  epochs: 50
-  learning_rate: 0.001
-  weight_decay: 0.0001
-  patience: 10
+  batch_size: 8  # Smaller batch size for large model
+  epochs: 100
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  patience: 15
   min_delta: 0.001
   save_best_only: true
   early_stopping: true
+  gradient_clip: 1.0
+  mixed_precision: true
+  accumulation_steps: 4  # Gradient accumulation for larger effective batch size
 
 # Inference configuration
 inference:
