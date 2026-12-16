@@ -68,14 +68,14 @@ class LipReader(nn.Module):
         self.encoder = nn.TransformerEncoder(enc, layers)
         self.head = nn.Linear(d_model, len(VOCAB))
 
-    def forward(self, x, pad_mask=None):
+    def forward(self, x):
         x = (x - MEAN) / STD
         b, _, t, h, w = x.shape
         xp = F.pad(x[:, 0], (0, 0, 0, 0, 2, 2))                     # (B, T+4, H, W)
         st = torch.stack([xp[:, k : k + t] for k in range(5)], 2)  # (B, T, 5, H, W): frames t-2 .. t+2
         f = self.front(self.stem(st.reshape(b * t, 5, h, w)))  # (B*T, 128, 3, 6)
         f = f.reshape(b, t, -1)
-        z = self.encoder(self.pos(self.proj(f)), src_key_padding_mask=pad_mask)
+        z = self.encoder(self.pos(self.proj(f)))
         return self.head(z).log_softmax(-1).transpose(0, 1)  # (T, B, V)
 
 

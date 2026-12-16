@@ -5,7 +5,6 @@ Training script for the lip reading model
 
 import sys
 import argparse
-import logging
 from pathlib import Path
 import torch
 import torch.nn as nn
@@ -18,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 from lip_reader_sentiment.models.lip_reading_model import LipReadingCNN_LSTM
 from lip_reader_sentiment.utils.config_utils import load_config_with_defaults
 from lip_reader_sentiment.utils.logger import setup_logging, get_logger
-from lip_reader_sentiment.data import LipReadingDataset, collate_fn  # new import
+from lip_reader_sentiment.data import LipReadingDataset, collate_fn
 
 logger = get_logger(__name__)
 

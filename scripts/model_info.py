@@ -4,7 +4,6 @@ Model information and parameter counting script
 """
 
 import sys
-import torch
 from pathlib import Path
 
 # Add src to path
@@ -12,7 +11,6 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 from lip_reader_sentiment.models.lip_reading_model import LipReadingCNN_LSTM
 from lip_reader_sentiment.models.large_lip_reading_model import LargeLipReadingModel
-from lip_reader_sentiment.utils.config_utils import get_default_config
 
 
 def count_parameters(model):
@@ -73,7 +71,7 @@ def main():
         max_length=50
     )
     
-    std_params, std_trainable, std_memory = analyze_model_size(
+    std_params, _, std_memory = analyze_model_size(
         standard_model, "Standard CNN-LSTM"
     )
     
@@ -87,7 +85,7 @@ def main():
         dropout=0.3
     )
     
-    large_params, large_trainable, large_memory = analyze_model_size(
+    large_params, _, large_memory = analyze_model_size(
         large_model, "Large CNN-LSTM"
     )
     
@@ -110,11 +108,9 @@ def main():
         ("Decoder", large_model.decoder),
     ]
     
-    total_component_params = 0
     for name, component in components:
         if component is not None:
             comp_params = sum(p.numel() for p in component.parameters())
-            total_component_params += comp_params
             percentage = (comp_params / large_params) * 100
             print(f"{name:<20}: {format_number(comp_params):>8} ({percentage:5.1f}%)")
     

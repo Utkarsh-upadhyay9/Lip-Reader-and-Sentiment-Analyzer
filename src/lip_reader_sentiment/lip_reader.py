@@ -5,15 +5,13 @@ Lip reading model implementation using deep learning
 import torch
 import torch.nn as nn
 import numpy as np
-import logging
-from typing import List, Dict, Any, Optional
-import pickle
+from typing import List, Dict, Any
 import os
 
 from .models.lip_reading_model import LipReadingCNN_LSTM
-from .models.large_lip_reading_model import LargeLipReadingModel, get_large_model_config
+from .models.large_lip_reading_model import LargeLipReadingModel
 from .utils.logger import get_logger
-from .utils.text_utils import decode_predictions, preprocess_text
+from .utils.text_utils import preprocess_text
 
 logger = get_logger(__name__)
 

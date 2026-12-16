@@ -63,7 +63,7 @@ def collate(batch):
 def evaluate(model, loader, dev):
     model.eval()
     refs, hyps = [], []
-    for x, _, n, texts in loader:
+    for x, _, _, texts in loader:
         lp = model(x.to(dev)).float().cpu()
         hyps += greedy_decode(lp)
         refs += texts
@@ -82,7 +82,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="use only this many training clips (smoke test)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    random.seed(0), np.random.seed(0), torch.manual_seed(0)
+    random.seed(0)
+    torch.manual_seed(0)
 
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     fpath = os.path.join(a.data, "frames.npy")

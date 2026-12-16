@@ -3,15 +3,14 @@ FastAPI server for Lip Reader and Sentiment Analyzer
 """
 
 from fastapi import FastAPI, UploadFile, File, HTTPException, BackgroundTasks
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 import tempfile
 import shutil
 import sys
-import json
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Dict, List, Optional
 import logging
 
 # Add src to path
@@ -81,7 +80,6 @@ async def root():
 @app.get("/health")
 async def health_check():
     """Health check endpoint"""
-    global analyzer
     
     status = "healthy" if analyzer is not None else "unhealthy"
     
@@ -95,7 +93,6 @@ async def health_check():
 @app.get("/model-info")
 async def get_model_info():
     """Get information about loaded models"""
-    global analyzer
     
     if analyzer is None:
         raise HTTPException(status_code=503, detail="Analyzer not initialized")
@@ -117,7 +114,6 @@ async def process_video(
     """
     Process uploaded video file for lip reading and sentiment analysis
     """
-    global analyzer
     
     if analyzer is None:
         raise HTTPException(status_code=503, detail="Analyzer not initialized")
@@ -168,7 +164,6 @@ async def analyze_text(text_data: Dict[str, str]):
     """
     Analyze sentiment of provided text
     """
-    global analyzer
     
     if analyzer is None:
         raise HTTPException(status_code=503, detail="Analyzer not initialized")
@@ -198,7 +193,6 @@ async def batch_process_videos(
     """
     Process multiple video files in batch
     """
-    global analyzer
     
     if analyzer is None:
         raise HTTPException(status_code=503, detail="Analyzer not initialized")

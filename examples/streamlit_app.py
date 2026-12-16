@@ -36,13 +36,6 @@ def main():
     # Sidebar for configuration
     st.sidebar.header("⚙️ Configuration")
     
-    # Model selection
-    model_type = st.sidebar.selectbox(
-        "Model Type",
-        ["CNN-LSTM", "Transformer"],
-        help="Choose the lip reading model architecture"
-    )
-    
     # Confidence threshold
     confidence_threshold = st.sidebar.slider(
         "Confidence Threshold",
@@ -118,13 +111,13 @@ def process_video(uploaded_file, confidence_threshold):
             Path(tmp_path).unlink()
             
             # Display results
-            display_results(results, confidence_threshold)
+            display_results(results, confidence_threshold, uploaded_file.name)
             
         except Exception as e:
             st.error(f"❌ Error processing video: {str(e)}")
 
 
-def display_results(results, confidence_threshold):
+def display_results(results, confidence_threshold, video_name):
     """Display processing results"""
     
     if not results.get("processing_successful", False):
@@ -156,12 +149,6 @@ def display_results(results, confidence_threshold):
     # Only show if confidence is above threshold
     if confidence >= confidence_threshold:
         # Sentiment display with emoji
-        sentiment_colors = {
-            'positive': 'green',
-            'negative': 'red',
-            'neutral': 'gray'
-        }
-        
         sentiment_emojis = {
             'positive': '😊',
             'negative': '😞',
@@ -234,7 +221,7 @@ def display_results(results, confidence_threshold):
     st.download_button(
         label="📥 Download Results (JSON)",
         data=results_json,
-        file_name=f"lip_reader_results_{uploaded_file.name}.json",
+        file_name=f"lip_reader_results_{video_name}.json",
         mime="application/json"
     )
 

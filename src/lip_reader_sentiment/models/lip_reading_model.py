@@ -5,7 +5,6 @@ CNN-LSTM model for lip reading
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from typing import Tuple
 
 
 class LipReadingCNN_LSTM(nn.Module):
