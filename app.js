@@ -233,13 +233,11 @@ function mouthOf(lm, w, h) {
   };
 }
 
-let lastTs = -1;
 function camLoop(now) {
   if (!live || mode !== 'cam') return;
   const vw = video.videoWidth, vh = video.videoHeight;
   let m = null;
-  if (video.readyState >= 2 && now > lastTs) {
-    lastTs = now;
+  if (video.readyState >= 2) {
     const r = landmarker.detectForVideo(video, now);
     if (r.faceLandmarks?.length) m = mouthOf(r.faceLandmarks[0], vw, vh);
   }
