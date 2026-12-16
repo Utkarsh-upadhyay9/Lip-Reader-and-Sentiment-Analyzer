@@ -16,6 +16,8 @@ A comprehensive AI-powered system that combines **lip reading technology** with 
 
 ## Trained model: GRID sentences from silent video
 
+**Live demo:** https://utkarsh-upadhyay9.github.io/Lip-Reader-and-Sentiment-Analyzer/
+
 `training/` holds the model that actually runs: a 4.2M-parameter spatiotemporal CNN and Transformer trained with CTC on the
 GRID corpus, tested on four speakers it never saw (s1, s2, s20, s22). `demo/` runs it in the browser with ONNX Runtime Web
 and MediaPipe, on test clips or your webcam.
