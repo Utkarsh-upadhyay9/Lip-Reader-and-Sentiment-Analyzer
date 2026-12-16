@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lip Reader: speech from silent video</title>
+<meta name="description" content="A lip-reading model that transcribes sentences from silent video, trained on the GRID corpus and running entirely in your browser.">
+<meta name="theme-color" content="#14110f">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16c4-6 8-8 13-5 5-3 9-1 13 5-4 6-8 8-13 8S7 22 3 16z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M3 16h26" stroke="currentColor" stroke-width="2.4"/></svg>Lip Reader</a>
+    <nav><a href="#results">Results</a><a href="#how">How it works</a><a href="#limits">Limits</a></nav>
+  </div>
+</header>
+
+<main>
+<section class="intro wrap">
+  <p class="eyebrow">Visual speech recognition · no audio used</p>
+  <h1>Reads a sentence from the movement of your lips</h1>
+  <p class="lede">A 4.2M-parameter CNN and Transformer trained with CTC on the GRID corpus. It runs in this tab with ONNX Runtime Web, and nothing you record leaves your device.</p>
+</section>
+
+<section class="app wrap" aria-label="Demo">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-clips" aria-selected="true" aria-controls="panel-clips">Test speakers</button>
+    <button role="tab" id="tab-cam" aria-selected="false" aria-controls="panel-cam">Your webcam</button>
+  </div>
+
+  <div class="stage">
+    <div class="screen">
+      <canvas id="view" width="640" height="320" aria-label="Video"></canvas>
+      <div class="screen__msg" id="screen-msg">Pick a clip to play it</div>
+      <div class="rec" id="rec" hidden><span></span>Recording</div>
+      <div class="count" id="count" hidden></div>
+    </div>
+    <div class="strip">
+      <span class="strip__label">What the model sees: 96 × 48 grayscale, every 5th of the 75 frames</span>
+      <canvas id="strip" width="1440" height="48"></canvas>
+    </div>
+
+    <div class="panel" id="panel-clips" role="tabpanel" aria-labelledby="tab-clips">
+      <p class="hint">Sixteen clips picked at random from the four speakers held out of training: the model has never seen these faces.</p>
+      <div class="clips" id="clips"></div>
+    </div>
+
+    <div class="panel" id="panel-cam" role="tabpanel" aria-labelledby="tab-cam" hidden>
+      <p class="hint">Face the camera in good light and say the sentence below at a normal pace. Recording lasts 3 seconds.</p>
+      <div class="say">
+        <span class="say__label">Say</span>
+        <span class="say__words" id="say"></span>
+        <button class="ghost" id="shuffle" type="button">Another sentence</button>
+      </div>
+      <div class="cam-actions">
+        <button class="primary" id="cam-start" type="button">Turn on camera</button>
+        <button class="primary" id="cam-rec" type="button" hidden>Record 3 seconds</button>
+        <span class="status" id="cam-status"></span>
+      </div>
+      <details class="grammar">
+        <summary>Any sentence in this pattern works</summary>
+        <div class="grammar__slots" id="grammar"></div>
+      </details>
+    </div>
+  </div>
+
+  <aside class="out" aria-live="polite">
+    <div class="out__row" id="row-ref" hidden><span class="out__k">Spoken</span><span class="out__v" id="ref"></span></div>
+    <div class="out__row out__row--main"><span class="out__k">Read from lips</span><span class="out__v out__v--big" id="hyp-grammar">–</span></div>
+    <div class="out__row"><span class="out__k">Raw model output</span><span class="out__v mono" id="hyp-greedy">–</span></div>
+    <dl class="out__meta">
+      <div><dt>Word errors</dt><dd id="m-wer">–</dd></div>
+      <div><dt>Inference</dt><dd id="m-ms">–</dd></div>
+      <div><dt>Runs on</dt><dd>your device</dd></div>
+    </dl>
+    <p class="out__note">"Read from lips" keeps the best sentence the GRID grammar allows; "raw" is the model's letters before that step.</p>
+    <p class="out__load" id="load">Loading model…</p>
+  </aside>
+</section>
+
+<section class="results wrap" id="results">
+  <h2>Results on speakers it never saw</h2>
+  <p class="sec-lede">Trained on 28,837 sentences from 29 speakers. Tested on all 3,986 sentences from the 4 held-out speakers (s1, s2, s20, s22).</p>
+  <div class="cards" id="metric-cards"></div>
+  <table class="tbl" id="spk-table" hidden>
+    <thead><tr><th>Speaker</th><th>Sentences</th><th>Word error rate</th><th>Character error rate</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="foot" id="metric-foot"></p>
+</section>
+
+<section class="how wrap" id="how">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>Find the mouth.</b> MediaPipe Face Landmarker tracks 478 face points. The crop is centred on the lips, levelled with the eye line and scaled from the median mouth width, so it matches GRID's framing.</li>
+    <li><b>Spatiotemporal front end.</b> A 5-frame × 5 × 5 convolution sees lip motion, then three 2D conv blocks reduce each frame to a 2,304-value feature.</li>
+    <li><b>Transformer encoder.</b> Four self-attention layers (d = 256) read the 75-frame sequence in both directions.</li>
+    <li><b>CTC over characters.</b> The network outputs 28 symbols per frame (a–z, space, blank) and never needs frame-level alignment.</li>
+    <li><b>Grammar-constrained decoding.</b> A Viterbi pass over the CTC graph of all 64,000 GRID sentences picks the best valid one in about 10 ms.</li>
+  </ol>
+</section>
+
+<section class="limits wrap" id="limits">
+  <h2>Limits</h2>
+  <ul>
+    <li>GRID has a 51-word vocabulary in a fixed six-word pattern. This model reads those sentences, not open conversation.</li>
+    <li>GRID speakers face the camera in even studio light. Side angles, dim rooms, beards and fast speech make webcam results worse than the test numbers.</li>
+    <li>The test speakers are new people but the same recording setup. Treat the webcam mode as a demonstration, not a benchmark.</li>
+  </ul>
+</section>
+</main>
+
+<footer class="wrap foot-bar">
+  <span>Data: GRID audiovisual corpus, Cooke, Barker, Cunningham &amp; Shao (2006), CC BY 4.0. Mouth crops from the GRID_LIP_160x80 release.</span>
+  <span>Built by Utkarsh Upadhyay</span>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -14,6 +14,24 @@
 
 A comprehensive AI-powered system that combines **lip reading technology** with **sentiment analysis** to extract meaningful insights from video content. This project leverages deep learning models to read lips from video and analyze the emotional sentiment of the interpreted text.
 
+## Trained model: GRID sentences from silent video
+
+`training/` holds the model that actually runs: a 4.2M-parameter spatiotemporal CNN and Transformer trained with CTC on the
+GRID corpus, tested on four speakers it never saw (s1, s2, s20, s22). `demo/` runs it in the browser with ONNX Runtime Web
+and MediaPipe, on test clips or your webcam.
+
+```bash
+python training/prep_grid.py --src <grid download> --out <data>          # pack mouth crops into frames.npy
+python training/train_grid.py --data <data> --out runs/grid --epochs 20   # Apple GPU (MPS) or CPU
+python training/evaluate_grid.py --data <data> --ckpt runs/grid/best.pt --out demo/model/metrics.json
+python training/export_onnx.py --ckpt runs/grid/best.pt --out demo/model/lipreader.onnx
+python -m http.server 8000 --directory demo                                # open http://localhost:8000
+```
+
+Data: GRID audiovisual corpus (Cooke, Barker, Cunningham & Shao, 2006, CC BY 4.0), mouth crops from
+`luomingshuang/grid_lip_160_80` on Hugging Face. The older modules under `src/` have no trained weights and return no
+text until one is loaded.
+
 ## 🌟 Features
 
 - **🎬 Lip Reading**: Advanced CNN-LSTM and Transformer-based models for visual speech recognition
