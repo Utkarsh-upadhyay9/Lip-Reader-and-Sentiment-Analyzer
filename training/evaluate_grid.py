@@ -46,6 +46,12 @@ def main():
                 "grammar": {"wer": wer(refs, [r[3] for r in rs]), "cer": cer(refs, [r[3] for r in rs])}}
 
     out = score(rows)
+    # per-slot accuracy of the decoded sentence, and a guessing baseline: the most common training word in each slot
+    hyp = [r[3].split() for r in rows]
+    ref = [r[1].split() for r in rows]
+    out["per_slot"] = [sum(h[i] == r[i] for h, r in zip(hyp, ref)) / len(rows) for i in range(6)]
+    common = [max(set(c), key=c.count) for c in zip(*(it["text"].split() for it in index if it["split"] == "train"))]
+    out["guess_wer"] = wer([r[1] for r in rows], [" ".join(common)] * len(rows))
     out["per_speaker"] = []
     for spk in sorted({r[0] for r in rows}, key=lambda s: int(s[1:])):
         rs = [r for r in rows if r[0] == spk]
