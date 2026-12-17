@@ -10,7 +10,7 @@ can still be imported without raising ModuleNotFoundError (e.g. for cv2).
 
 __version__ = "0.1.0"
 __author__ = "Utkarsh Upadhyay"
-__email__ = "utkars95@gmail.com"
+__email__ = ""
 
 # Safe / lazy imports so that parameter counting scripts can run without cv2
 LipReaderSentimentAnalyzer = None
