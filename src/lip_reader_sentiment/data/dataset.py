@@ -5,10 +5,9 @@ from torch.utils.data import Dataset
 from pathlib import Path
 import random
 import json
-import os
 import cv2
 import numpy as np
-from typing import List, Dict, Any, Tuple, Optional
+from typing import List, Dict, Any, Optional
 
 
 class LipReadingDataset(Dataset):
@@ -29,7 +28,6 @@ class LipReadingDataset(Dataset):
         config: Dict[str, Any],
         max_samples: Optional[int] = None,
         shuffle: bool = False,
-        preload_metadata: bool = True,
     ):
         self.manifest_path = Path(manifest_path)
         self.config = config

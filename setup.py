@@ -15,7 +15,7 @@ setup(
     name="lip-reader-sentiment-analyzer",
     version="0.1.0",
     author="Utkarsh Upadhyay",
-    author_email="utkars95@gmail.com",
+    author_email="",
     description="AI system for lip reading and sentiment analysis from video",
     long_description=long_description,
     long_description_content_type="text/markdown",

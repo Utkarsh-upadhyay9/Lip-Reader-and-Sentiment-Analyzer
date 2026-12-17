@@ -2,9 +2,7 @@
 Core class that integrates lip reading and sentiment analysis
 """
 
-import logging
-import numpy as np
-from typing import Optional, Dict, Any, List, Tuple
+from typing import Optional, Dict, Any, List
 import cv2
 
 from .video_processor import VideoProcessor

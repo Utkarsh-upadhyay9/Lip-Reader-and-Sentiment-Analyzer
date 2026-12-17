@@ -5,12 +5,10 @@ Training script for the lip reading model
 
 import sys
 import argparse
-import logging
 from pathlib import Path
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
-import numpy as np
 from tqdm import tqdm
 
 # Add src to path
@@ -19,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 from lip_reader_sentiment.models.lip_reading_model import LipReadingCNN_LSTM
 from lip_reader_sentiment.utils.config_utils import load_config_with_defaults
 from lip_reader_sentiment.utils.logger import setup_logging, get_logger
-from lip_reader_sentiment.data import LipReadingDataset, collate_fn  # new import
+from lip_reader_sentiment.data import LipReadingDataset, collate_fn
 
 logger = get_logger(__name__)
 
@@ -186,36 +184,6 @@ class LipReadingTrainer:
         logger.info("Training completed")
 
 
-def create_dummy_dataloader(config, split='train'):
-    """Create dummy dataloader for testing"""
-    # This is a placeholder - replace with actual data loading
-    batch_size = config['training']['batch_size']
-    seq_len = config['lip_reader']['sequence_length']
-    vocab_size = config['lip_reader']['vocab_size']
-    max_text_len = config['lip_reader']['max_text_length']
-    
-    class DummyDataset:
-        def __init__(self, size=100):
-            self.size = size
-        
-        def __len__(self):
-            return self.size
-        
-        def __getitem__(self, idx):
-            # Dummy video sequence: (seq_len, channels, height, width)
-            sequence = torch.randn(seq_len, 1, 64, 128)
-            
-            # Dummy target text: (max_text_len,)
-            target = torch.randint(1, vocab_size, (max_text_len,))
-            
-            return sequence, target
-    
-    dataset = DummyDataset(size=200 if split == 'train' else 50)
-    dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=(split == 'train'))
-    
-    return dataloader
-
-
 def create_real_dataloaders(config, manifest_train: Path, manifest_val: Path):
     """Create dataloaders from manifests if available."""
     batch_size = config['training']['batch_size']
@@ -255,9 +223,8 @@ def main():
         logger.info("Using real dataset manifests")
         train_dataloader, val_dataloader = create_real_dataloaders(config, Path(args.train_manifest), Path(args.val_manifest))
     else:
-        logger.info("Manifests not provided/found; using dummy dataset")
-        train_dataloader = create_dummy_dataloader(config, 'train')
-        val_dataloader = create_dummy_dataloader(config, 'val')
+        raise SystemExit("Pass --train-manifest and --val-manifest that exist. "
+                         "For the GRID model see training/train_grid.py.")
     
     # Initialize trainer
     trainer = LipReadingTrainer(config)

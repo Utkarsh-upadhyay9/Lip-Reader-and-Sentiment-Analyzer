@@ -1,0 +1,132 @@
+{
+ "greedy": {
+  "wer": 0.40692423482187656,
+  "cer": 0.1945716949770949
+ },
+ "grammar": {
+  "wer": 0.3240508446228466,
+  "cer": 0.19042648072323348
+ },
+ "per_slot": [
+  0.941294530858003,
+  0.8612644254892122,
+  0.6520321123933768,
+  0.17561465127947817,
+  0.5604616156547918,
+  0.8650275965880582
+ ],
+ "guess_wer": 0.809750794447232,
+ "per_speaker": [
+  {
+   "speaker": "s1",
+   "n": 989,
+   "wer": 0.3442871587462083,
+   "cer": 0.21324730480235218
+  },
+  {
+   "speaker": "s2",
+   "n": 997,
+   "wer": 0.3069207622868606,
+   "cer": 0.17193451657346626
+  },
+  {
+   "speaker": "s20",
+   "n": 1000,
+   "wer": 0.33616666666666667,
+   "cer": 0.19206528765352296
+  },
+  {
+   "speaker": "s22",
+   "n": 1000,
+   "wer": 0.309,
+   "cer": 0.18464646464646464
+  }
+ ],
+ "n_test": 3986,
+ "train_speakers": [
+  "s3",
+  "s4",
+  "s5",
+  "s6",
+  "s7",
+  "s8",
+  "s9",
+  "s10",
+  "s11",
+  "s12",
+  "s13",
+  "s14",
+  "s15",
+  "s16",
+  "s17",
+  "s18",
+  "s19",
+  "s23",
+  "s24",
+  "s25",
+  "s26",
+  "s27",
+  "s28",
+  "s29",
+  "s30",
+  "s31",
+  "s32",
+  "s33",
+  "s34"
+ ],
+ "n_train": 28837,
+ "params": 4213628,
+ "epochs": 2,
+ "examples": [
+  {
+   "ref": "bin blue at f two now",
+   "greedy": "bin blue wth m tro agiw",
+   "grammar": "bin blue with m two again"
+  },
+  {
+   "ref": "lay red in y one soon",
+   "greedy": "lay whied by p one soon",
+   "grammar": "lay white by p one soon"
+  },
+  {
+   "ref": "set green at c four please",
+   "greedy": "set gren an d four please",
+   "grammar": "set green at d four please"
+  },
+  {
+   "ref": "bin white by t eight again",
+   "greedy": "bin white by p nigh again",
+   "grammar": "bin white by p nine again"
+  },
+  {
+   "ref": "place green with y seven now",
+   "greedy": "place greed with m nive now",
+   "grammar": "place green with m five now"
+  },
+  {
+   "ref": "bin blue at x seven please",
+   "greedy": "bin green an m sive please",
+   "grammar": "bin green at m five please"
+  },
+  {
+   "ref": "lay red in c zero soon",
+   "greedy": "lay red it c nine soon",
+   "grammar": "lay red in c nine soon"
+  },
+  {
+   "ref": "set blue with m three please",
+   "greedy": "set blue with m nine please",
+   "grammar": "set blue with m nine please"
+  },
+  {
+   "ref": "bin white by r six soon",
+   "greedy": "bin white by m eigh soon",
+   "grammar": "bin white by m eight soon"
+  },
+  {
+   "ref": "place green in u seven please",
+   "greedy": "place green an u fevrn again",
+   "grammar": "place green at u seven again"
+  }
+ ]
+}

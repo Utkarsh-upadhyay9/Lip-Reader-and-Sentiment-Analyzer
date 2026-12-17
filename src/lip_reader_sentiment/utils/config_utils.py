@@ -6,7 +6,6 @@ import json
 import yaml
 from pathlib import Path
 from typing import Dict, Any, Optional, Union
-import logging
 
 from .logger import get_logger
 
@@ -236,56 +235,6 @@ def validate_config(config: Dict[str, Any]) -> bool:
     except Exception as e:
         logger.error(f"Error validating configuration: {str(e)}")
         return False
-
-
-def update_config(
-    config: Dict[str, Any], 
-    section: str, 
-    key: str, 
-    value: Any
-) -> Dict[str, Any]:
-    """
-    Update a specific configuration parameter
-    
-    Args:
-        config: Configuration dictionary
-        section: Configuration section
-        key: Parameter key
-        value: New value
-        
-    Returns:
-        Updated configuration
-    """
-    updated_config = config.copy()
-    
-    if section not in updated_config:
-        updated_config[section] = {}
-    
-    updated_config[section][key] = value
-    
-    logger.info(f"Updated config: {section}.{key} = {value}")
-    return updated_config
-
-
-def get_config_value(
-    config: Dict[str, Any], 
-    section: str, 
-    key: str, 
-    default: Any = None
-) -> Any:
-    """
-    Get a configuration value with fallback to default
-    
-    Args:
-        config: Configuration dictionary
-        section: Configuration section
-        key: Parameter key
-        default: Default value if not found
-        
-    Returns:
-        Configuration value or default
-    """
-    return config.get(section, {}).get(key, default)
 
 
 def create_config_template(output_path: Union[str, Path]) -> bool:

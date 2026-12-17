@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lip Reader: speech from silent video</title>
+<meta name="description" content="A lip-reading model that transcribes sentences from silent video, trained on the GRID corpus and running entirely in your browser.">
+<meta name="theme-color" content="#0c0d0f">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#demo">Skip to the demo</a>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="#top" aria-label="Lip Reader, back to top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16c4-6 8-8 13-5 5-3 9-1 13 5-4 6-8 8-13 8S7 22 3 16z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M3 16h26" stroke="currentColor" stroke-width="2.4"/></svg><span>Lip Reader</span></a>
+    <nav aria-label="Sections"><a href="#results">Results</a><a href="#how">How it works</a><a href="#limits">Limits</a></nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="intro wrap">
+  <h1>Reads a sentence from the movement of your lips</h1>
+  <p class="lede">No sound is used. Play a clip of someone the model has never seen, or record yourself, and a small neural network in this tab reads the words from the video alone. Nothing you record leaves your device.</p>
+</section>
+
+<section class="demo wrap" id="demo" aria-labelledby="demo-h">
+  <h2 id="demo-h" class="sr">Demo</h2>
+  <div class="stage">
+    <div class="modes" role="group" aria-label="Video source">
+      <button id="mode-clips" type="button" aria-pressed="true">Held-out speakers</button>
+      <button id="mode-cam" type="button" aria-pressed="false">Your webcam</button>
+    </div>
+    <div class="screen">
+      <canvas id="view" width="640" height="320" role="img" aria-label="Video of the speaker's mouth, without sound"></canvas>
+      <p class="prompt" id="prompt" hidden><span>Say</span> <b id="say"></b></p>
+      <p class="rec" id="rec" hidden>Recording</p>
+      <p class="count" id="count" hidden></p>
+      <p class="screen__msg" id="screen-msg" hidden></p>
+      <p class="caption" id="caption"></p>
+    </div>
+    <div class="controls">
+      <span id="controls" hidden><button class="ghost" id="replay" type="button">Replay</button><button class="ghost" id="slow" type="button" aria-pressed="false">Half speed</button></span>
+      <span class="stats" id="stats"></span>
+      <span class="load" id="load">Loading the model…</span>
+    </div>
+    <figure class="seen" id="seen" hidden>
+      <canvas id="strip" width="480" height="144" role="img" aria-label="Every fifth of the 75 grayscale mouth frames the model reads"></canvas>
+      <figcaption>What the model sees: 96 × 48 grayscale, every fifth of the 75 frames</figcaption>
+    </figure>
+  </div>
+
+  <div class="side">
+    <div id="panel-clips">
+      <p class="hint">Four people left out of training, four sentences each. Press one to watch the model read it.</p>
+      <div class="clips" id="clips"></div>
+    </div>
+    <div id="panel-cam" hidden>
+      <p class="hint">Say the sentence shown on the video at a normal pace, facing the camera in good light. Recording lasts 3 seconds and is scored against that sentence.</p>
+      <div class="cam-actions">
+        <button class="primary" id="cam-start" type="button">Turn on camera</button>
+        <button class="primary" id="cam-rec" type="button" hidden>Record 3 seconds</button>
+        <button class="ghost" id="shuffle" type="button" hidden>Another sentence</button>
+        <button class="ghost" id="cam-stop" type="button" hidden>Turn off camera</button>
+      </div>
+      <p class="status" id="cam-status">Your browser will ask for camera access. The video is processed in this tab and never uploaded.</p>
+      <details class="grammar">
+        <summary>The six-word pattern it knows</summary>
+        <dl id="grammar"></dl>
+      </details>
+    </div>
+    <div class="readout" id="readout" hidden>
+      <table class="slots">
+        <thead><tr><th scope="col">Word</th><th scope="col">Said</th><th scope="col">Read</th></tr></thead>
+        <tbody id="slots"></tbody>
+      </table>
+      <p class="raw">Letter by letter, before the grammar step: <code id="raw"></code></p>
+    </div>
+  </div>
+  <p class="sr" id="announce" aria-live="polite"></p>
+</section>
+
+<section class="results wrap" id="results">
+  <h2>Results on four people it never saw</h2>
+  <p class="sec-lede">Trained on 28,837 sentences from 29 speakers, then tested on all 3,986 sentences from the four held-out speakers.</p>
+  <p class="headline" id="headline"></p>
+  <div class="bars" id="bars"></div>
+  <details class="more" id="more" hidden>
+    <summary>Per-speaker numbers</summary>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th scope="col">Speaker</th><th scope="col">Sentences</th><th scope="col"><abbr title="Word error rate">WER</abbr></th><th scope="col"><abbr title="Character error rate">CER</abbr></th></tr></thead>
+        <tbody id="spk"></tbody>
+      </table>
+    </div>
+    <p class="foot" id="metric-foot"></p>
+  </details>
+</section>
+
+<section class="how wrap" id="how">
+  <h2>How it works</h2>
+  <ol class="pipeline">
+    <li><h3>Find the mouth</h3><p>MediaPipe Face Landmarker tracks 478 face points. The crop is centred on the lips, levelled with the eye line and scaled from the median mouth width, so it matches GRID's framing.</p></li>
+    <li><h3>See the motion</h3><p>A convolution spanning 5 frames of 5 × 5 pixels picks up lip movement, then three 2D convolution blocks turn each frame into 2,304 numbers.</p></li>
+    <li><h3>Read the sequence</h3><p>Four Transformer layers (width 256) read all 75 frames in both directions.</p></li>
+    <li><h3>Spell it out</h3><p>For every frame the network scores 28 symbols: a to z, space and a blank. CTC training means it never needs to know which frame matches which letter.</p></li>
+    <li><h3>Snap to a real sentence</h3><p>A Viterbi search over all 64,000 sentences the GRID grammar allows picks the one that best fits those scores, in about 10 ms.</p></li>
+  </ol>
+</section>
+
+<section class="limits wrap" id="limits">
+  <h2>Limits</h2>
+  <ul>
+    <li>GRID has a 51-word vocabulary in a fixed six-word pattern. This model reads those sentences, not open conversation.</li>
+    <li>GRID speakers face the camera in even studio light. Side angles, dim rooms, beards and fast speech make webcam results worse than the test numbers.</li>
+    <li>The test speakers are new people but the same recording setup. Treat the webcam mode as a demonstration, not a benchmark.</li>
+  </ul>
+</section>
+</main>
+
+<footer class="wrap foot-bar">
+  <span>Data: GRID audiovisual corpus, Cooke, Barker, Cunningham &amp; Shao (2006), CC BY 4.0. Mouth crops from the GRID_LIP_160x80 release.</span>
+  <span>Built by Utkarsh Upadhyay · <a href="https://github.com/Utkarsh-upadhyay9">GitHub</a></span>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

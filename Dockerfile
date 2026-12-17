@@ -26,6 +26,8 @@ RUN mkdir -p models && \
 
 # Copy source code
 COPY src/ ./src/
+COPY api/ ./api/
+COPY examples/ ./examples/
 COPY config.yaml .
 COPY setup.py .
 

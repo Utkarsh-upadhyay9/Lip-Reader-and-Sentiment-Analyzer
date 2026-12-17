@@ -5,8 +5,7 @@ Video processing module for face detection, lip extraction, and preprocessing
 import cv2
 import numpy as np
 import dlib
-import logging
-from typing import List, Tuple, Optional, Dict, Any
+from typing import List, Optional, Dict, Any
 import mediapipe as mp
 
 from .utils.logger import get_logger
@@ -277,35 +276,6 @@ class VideoProcessor:
             return np.zeros(self.lip_size, dtype=np.float32)
         
         return lip_region
-    
-    def create_sequences(self, lip_regions: List[np.ndarray]) -> List[np.ndarray]:
-        """
-        Create sequences of lip regions for model input
-        
-        Args:
-            lip_regions: List of individual lip regions
-            
-        Returns:
-            List of sequences ready for model input
-        """
-        sequences = []
-        
-        if len(lip_regions) < self.sequence_length:
-            # Pad with last frame if sequence is too short
-            while len(lip_regions) < self.sequence_length:
-                if lip_regions:
-                    lip_regions.append(lip_regions[-1])
-                else:
-                    lip_regions.append(np.zeros(self.lip_size, dtype=np.float32))
-        
-        # Create overlapping sequences
-        step_size = self.config.get('sequence_step', self.sequence_length // 2)
-        
-        for i in range(0, len(lip_regions) - self.sequence_length + 1, step_size):
-            sequence = lip_regions[i:i + self.sequence_length]
-            sequences.append(np.array(sequence))
-        
-        return sequences
     
     def get_processor_info(self) -> Dict[str, Any]:
         """

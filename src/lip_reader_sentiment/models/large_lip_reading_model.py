@@ -5,7 +5,6 @@ Large-scale CNN-LSTM model for lip reading with 5M+ parameters
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from typing import Tuple
 import math
 
 

@@ -5,15 +5,13 @@ Lip reading model implementation using deep learning
 import torch
 import torch.nn as nn
 import numpy as np
-import logging
-from typing import List, Dict, Any, Optional
-import pickle
+from typing import List, Dict, Any
 import os
 
 from .models.lip_reading_model import LipReadingCNN_LSTM
-from .models.large_lip_reading_model import LargeLipReadingModel, get_large_model_config
+from .models.large_lip_reading_model import LargeLipReadingModel
 from .utils.logger import get_logger
-from .utils.text_utils import decode_predictions, preprocess_text
+from .utils.text_utils import preprocess_text
 
 logger = get_logger(__name__)
 
@@ -141,9 +139,8 @@ class LipReader:
             input_tensor = self._prepare_input(lip_sequences)
             
             if self.model is None or not self.is_trained:
-                # Return dummy prediction if model not trained
-                logger.warning("Model not trained, returning dummy prediction")
-                return self._generate_dummy_prediction(len(lip_sequences))
+                logger.error("No trained lip-reading model is loaded; returning no text")
+                return ""
             
             # Set model to evaluation mode
             self.model.eval()
@@ -249,31 +246,6 @@ class LipReader:
         except Exception as e:
             logger.error(f"Error decoding predictions: {str(e)}")
             return ""
-    
-    def _generate_dummy_prediction(self, num_sequences: int) -> str:
-        """
-        Generate dummy prediction when model is not trained
-        
-        Args:
-            num_sequences: Number of input sequences
-            
-        Returns:
-            Dummy text prediction
-        """
-        dummy_phrases = [
-            "hello",
-            "how are you",
-            "thank you",
-            "please",
-            "yes",
-            "no",
-            "good morning",
-            "goodbye"
-        ]
-        
-        # Select based on number of sequences
-        phrase_idx = min(num_sequences % len(dummy_phrases), len(dummy_phrases) - 1)
-        return dummy_phrases[phrase_idx]
     
     def train(self, training_data: List[Dict[str, Any]], epochs: int = 10):
         """

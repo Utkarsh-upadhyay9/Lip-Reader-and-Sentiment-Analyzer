@@ -2,9 +2,8 @@
 Sentiment analysis module using pre-trained models and custom analysis
 """
 
-import logging
 import numpy as np
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any
 import torch
 from transformers import (
     AutoTokenizer, AutoModelForSequenceClassification,
@@ -450,24 +449,6 @@ class SentimentAnalyzer:
             "confidence": 0.0,
             "detailed_analysis": {}
         }
-    
-    def analyze_batch(self, texts: List[str]) -> List[Dict[str, Any]]:
-        """
-        Analyze sentiment for multiple texts
-        
-        Args:
-            texts: List of text strings
-            
-        Returns:
-            List of analysis results
-        """
-        results = []
-        
-        for text in texts:
-            result = self.analyze(text)
-            results.append(result)
-        
-        return results
     
     def get_model_info(self) -> Dict[str, Any]:
         """
